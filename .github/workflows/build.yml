@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,7 +20,10 @@ jobs:
           gradle-version: 8.7
       - run: gradle assembleDebug --no-daemon
         working-directory: auto-click
-      - uses: actions/upload-artifact@v4
+      - id: v
+        run: echo "code=$(grep -oP 'versionCode = \K[0-9]+' auto-click/app/build.gradle.kts)" >> $GITHUB_OUTPUT
+      - uses: softprops/action-gh-release@v2
         with:
-          name: auto-click-apk
-          path: auto-click/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: build-${{ steps.v.outputs.code }}
+          name: Versão ${{ steps.v.outputs.code }}
+          files: auto-click/app/build/outputs/apk/debug/app-debug.apk
